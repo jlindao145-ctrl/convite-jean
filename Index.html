@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Convite</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:linear-gradient(135deg,#0f0f14,#1a1a2e,#111);
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+color:white;
+}
+
+.card{
+width:90%;
+max-width:520px;
+background:rgba(255,255,255,0.06);
+backdrop-filter:blur(15px);
+padding:30px;
+border-radius:18px;
+text-align:center;
+border:1px solid rgba(255,255,255,0.12);
+box-shadow:0 10px 30px rgba(0,0,0,0.6);
+}
+
+h2{margin:10px 0;}
+p{opacity:0.9;}
+
+button{
+width:100%;
+padding:12px;
+margin-top:10px;
+border-radius:12px;
+cursor:pointer;
+background:#1f1f2e;
+color:white;
+border:1px solid rgba(255,255,255,0.25);
+font-weight:600;
+}
+
+button:hover{background:#2a2a3d;}
+
+.options{
+display:flex;
+flex-direction:column;
+gap:10px;
+margin-top:15px;
+}
+
+input{
+width:100%;
+padding:10px;
+border-radius:10px;
+border:none;
+margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card" id="app">
+
+<h2>Convite</h2>
+<p>O Jean preparou algo para você.</p>
+
+<button onclick="inicio()">Começar</button>
+
+</div>
+
+<script>
+
+let respostas = {};
+let proximaFunc = null;
+let campoAtual = null;
+
+/* INICIO */
+function inicio(){
+document.getElementById("app").innerHTML = `
+<h2>Antes de começar</h2>
+<p>Pode responder algumas perguntas?</p>
+<button onclick="p1()">Continuar</button>
+`;
+}
+
+/* LUGAR */
+function p1(){
+document.getElementById("app").innerHTML = `
+<h2>Lugar</h2>
+
+<div class="options">
+<button onclick="salvar('lugar','Cafeteria',p2)">Cafeteria</button>
+<button onclick="salvar('lugar','Cinema',p2)">Cinema</button>
+<button onclick="salvar('lugar','Parque',p2)">Parque</button>
+<button onclick="salvar('lugar','Shopping',p2)">Shopping</button>
+<button onclick="abrirOutro('lugar',p2)">Outro</button>
+</div>
+`;
+}
+
+/* COMIDA */
+function p2(){
+document.getElementById("app").innerHTML = `
+<h2>Comida</h2>
+
+<div class="options">
+<button onclick="salvar('comida','Pizza',p3)">Pizza</button>
+<button onclick="salvar('comida','Hambúrguer',p3)">Hambúrguer</button>
+<button onclick="salvar('comida','Sushi',p3)">Sushi</button>
+<button onclick="salvar('comida','Massas',p3)">Massas</button>
+<button onclick="abrirOutro('comida',p3)">Outro</button>
+</div>
+`;
+}
+
+/* BEBIDA */
+function p3(){
+document.getElementById("app").innerHTML = `
+<h2>Bebida</h2>
+
+<div class="options">
+<button onclick="salvar('bebida','Refrigerante',p4)">Refrigerante</button>
+<button onclick="salvar('bebida','Suco',p4)">Suco</button>
+<button onclick="salvar('bebida','Água',p4)">Água</button>
+<button onclick="salvar('bebida','Café',p4)">Café</button>
+<button onclick="abrirOutro('bebida',p4)">Outro</button>
+</div>
+`;
+}
+
+/* CLIMA */
+function p4(){
+document.getElementById("app").innerHTML = `
+<h2>Momento</h2>
+
+<div class="options">
+<button onclick="salvar('periodo','Dia',p5)">Dia</button>
+<button onclick="salvar('periodo','Noite',p5)">Noite</button>
+<button onclick="abrirOutro('periodo',p5)">Outro</button>
+</div>
+`;
+}
+
+/* DATA */
+function p5(){
+document.getElementById("app").innerHTML = `
+<h2>Data</h2>
+
+<input type="date" id="data">
+<button onclick="salvarData()">Continuar</button>
+`;
+}
+
+function salvarData(){
+respostas.data = document.getElementById("data").value;
+p6();
+}
+
+/* HORA */
+function p6(){
+document.getElementById("app").innerHTML = `
+<h2>Horário</h2>
+
+<input type="time" id="hora">
+<button onclick="final()">Finalizar</button>
+`;
+}
+
+/* FINAL */
+function final(){
+respostas.hora = document.getElementById("hora").value;
+
+document.getElementById("app").innerHTML = `
+<h2>Conclusão</h2>
+<p>Você aceitaria sair com o Jean?</p>
+
+<button onclick="aceitou()">Aceito</button>
+<button onclick="talvez()">Talvez</button>
+`;
+}
+
+/* OUTRO (CORRIGIDO) */
+function abrirOutro(campo, proxima){
+campoAtual = campo;
+proximaFunc = proxima;
+
+document.getElementById("app").innerHTML = `
+<h2>Digite sua resposta</h2>
+
+<input id="outroInput" placeholder="Escreva aqui...">
+<button onclick="confirmarOutro()">Continuar</button>
+`;
+}
+
+function confirmarOutro(){
+let valor = document.getElementById("outroInput").value;
+
+if(valor.trim() === ""){
+alert("Escreva uma resposta");
+return;
+}
+
+respostas[campoAtual] = valor;
+proximaFunc();
+}
+
+/* SALVAR NORMAL */
+function salvar(campo, valor, proxima){
+respostas[campo] = valor;
+proxima();
+}
+
+/* FINALIZAR */
+function aceitou(){
+enviar();
+
+document.getElementById("app").innerHTML = `
+<h2>Obrigado</h2>
+<p>O Jean vai organizar tudo com base nas respostas.</p>
+`;
+}
+
+function talvez(){
+document.getElementById("app").innerHTML = `
+<h2>Sem problema</h2>
+<p>O importante é conforto.</p>
+`;
+}
+
+/* ENVIO */
+function enviar(){
+
+let texto =
+`Respostas:
+
+Lugar: ${respostas.lugar}
+Comida: ${respostas.comida}
+Bebida: ${respostas.bebida}
+Momento: ${respostas.periodo}
+Data: ${respostas.data}
+Hora: ${respostas.hora}`;
+
+let numeroJean = "55SEUNUMEROAQUI";
+
+let url = "https://wa.me/" + numeroJean + "?text=" + encodeURIComponent(texto);
+
+window.open(url, "_blank");
+}
+
+</script>
+
+</body>
+</html>
